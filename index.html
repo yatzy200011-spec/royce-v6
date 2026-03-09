@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royce Group | Pro Sales App </title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff1515">
+
+    <style>
+        :root {
+            --royce-red: #ff1515;
+            --royce-dark: #1a1a1a;
+            --bg-body: #f4f4f4;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --v1-blue: #0066cc;
+            --sync-purple: #8e44ad;
+        }
+
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg-body); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; color: var(--royce-dark); }
+        .header { text-align: center; margin-bottom: 20px; }
+        .logo-text { font-weight: 900; font-size: 2.2rem; color: var(--royce-red); letter-spacing: -1px; margin: 0; }
+
+        .admin-controls { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .admin-group { display: flex; flex-direction: column; gap: 5px; border: 1px solid #ddd; padding: 10px; border-radius: 8px; background: #fff; }
+        .group-label { font-size: 0.65rem; font-weight: 800; color: #888; text-align: center; margin-bottom: 5px; }
+
+        .btn-toggle { padding: 8px; font-weight: bold; cursor: pointer; border: none; border-radius: 4px; color: white; text-transform: uppercase; font-size: 0.65rem; transition: 0.3s; }
+        .btn-global { background: var(--royce-dark); }
+        .btn-v1 { background: var(--v1-blue); }
+        .btn-sync { background: #28a745; }
+        .btn-import { background: var(--sync-purple); }
+        .btn-toggle:hover { opacity: 0.8; }
+
+        .collapsible-panel { 
+            width: 100%; max-width: 1100px; background: white; border: 1px solid #ddd; 
+            border-radius: 8px; margin-bottom: 20px; padding: 20px; box-sizing: border-box; 
+            display: none; 
+        }
+
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        h3 { margin-top: 0; font-size: 0.8rem; color: #333; text-transform: uppercase; border-bottom: 2px solid var(--royce-red); padding-bottom: 5px; margin-bottom: 15px; }
+
+        .db-manager { max-height: 200px; overflow-y: auto; border: 1px solid #eee; padding: 10px; border-radius: 4px; background: #fafafa; margin-top: 10px; }
+        .db-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; font-size: 0.8rem; }
+        .btn-del-act { background: #ff4444; color: white; border: none; padding: 4px 10px; cursor: pointer; border-radius: 3px; font-size: 0.65rem; }
+
+        .search-area { width: 100%; max-width: 1100px; background: var(--royce-dark); padding: 20px; border-radius: 4px; margin-bottom: 25px; box-sizing: border-box; position: relative; }
+        .search-input { width: 100%; padding: 15px; border: none; border-radius: 4px; font-size: 1.1rem; outline: none; box-sizing: border-box;}
+        .search-results { position: absolute; top: 100%; left: 20px; right: 20px; background: white; color: black; z-index: 999; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 300px; overflow-y: auto; display: none; border: 1px solid #ccc; }
+        .search-item { padding: 12px 20px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .search-item:hover { background: #fff1f1; color: var(--royce-red); }
+
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 1100px; width: 100%; }
+        .card { background: var(--card-bg); padding: 1.5rem; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-top: 5px solid var(--royce-red); display: flex; flex-direction: column; }
+        
+        h2 { color: var(--royce-red); font-size: 0.85rem; text-transform: uppercase; margin: 0 0 15px 0; }
+        label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.65rem; color: #666; text-transform: uppercase; }
+        input, select { width: 100%; padding: 8px; border: 1px solid var(--border-color); margin-bottom: 12px; box-sizing: border-box; border-radius: 3px; font-size: 0.9rem; }
+
+        .result-box { margin-top: auto; padding: 12px; background: #f9f9f9; border: 1px solid var(--border-color); text-align: center; border-radius: 4px; }
+        .res-val { font-size: 1.5rem; font-weight: 800; color: var(--royce-dark); }
+        .badge { font-size: 0.55rem; background: #eee; padding: 2px 6px; margin-bottom: 8px; display: inline-block; border-radius: 3px; font-weight: bold; }
+
+        .action-btn { background: var(--royce-red); color: white; border: none; padding: 10px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.7rem; border-radius: 3px; width: 100%; }
+        
+        .v1-search-container { margin-bottom: 15px; position: relative; border-bottom: 1px dashed #ddd; padding-bottom: 10px; }
+        .v1-search-container input { background: #f0f7ff; border: 1px solid #ccddee; margin-bottom: 0; }
+        .unit-info { font-size: 0.6rem; color: #555; background: #eef4ff; padding: 8px; border-radius: 3px; margin-bottom: 10px; display: none; line-height: 1.4; border-left: 3px solid var(--v1-blue); }
+
+        /* Style for the new Copy Button */
+        .copy-btn { background: var(--royce-dark); color: white; border: none; padding: 10px; margin-top: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.65rem; border-radius: 3px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <img src="royce_logo.png" alt="Royce Logo" style="width: 120px; height: auto; margin-bottom: 10px;">
+    <p class="logo-text">ROYCE GROUP</p>
+    <p style="margin:0; color: #666; font-size: 0.7rem; letter-spacing: 2px;"> Pro Sales Calculator </p>
+</div>
+
+<div class="admin-controls">
+    <div class="admin-group">
+        <span class="group-label">For Brand New</span>
+        <button class="btn-toggle btn-global" onclick="togglePanel('globalPanel')">⚙️ Manage BN</button>
+    </div>
+    <div class="admin-group">
+        <span class="group-label">For Repo</span>
+        <button class="btn-toggle btn-v1" onclick="togglePanel('v1Panel')">⚙️ Manage Repo</button>
+    </div>
+    <div class="admin-group" style="grid-column: span 2; border-color: #28a745; margin-top: 5px;">
+        <span class="group-label">Update and Backup Tool</span>
+        <div style="display: flex; gap: 5px;">
+            <button class="btn-toggle btn-sync" style="flex:1" onclick="exportData()">📤 Export Backup</button>
+            <button class="btn-toggle btn-import" style="flex:1" onclick="document.getElementById('fileIn').click()">📥 Import Backup</button>
+            <input type="file" id="fileIn" style="display:none" onchange="importData(event)">
+        </div>
+    </div>
+</div>
+
+<div id="globalPanel" class="collapsible-panel">
+    <h3>Add New Motorcycle</h3>
+    <div class="admin-grid">
+        <div><label>Model Name</label><input type="text" id="g_name"></div>
+        <div><label>LCP</label><input type="number" id="g_lcp"></div>
+        <div><label>Add. Fee</label><input type="number" id="g_reg" placeholder="Optional"></div>
+        <div><label>Down Payment</label><input type="number" id="g_dp"></div>
+        <div><label>12M Rate</label><input type="number" step="0.0001" id="g_f12" placeholder="1.2xxx"></div>
+        <div><label>24M Rate</label><input type="number" step="0.0001" id="g_f24" placeholder="1.5xxx"></div>
+        <div><label>36M Rate</label><input type="number" step="0.0001" id="g_f36" placeholder="1.7xxx"></div>
+    </div>
+    <button class="action-btn" style="background:#28a745; margin-top:10px;" onclick="addItem('global')">Add New Motorcycle</button>
+    <div id="g_dbList" class="db-manager"></div>
+</div>
+
+<div id="v1Panel" class="collapsible-panel">
+    <h3>Add New Repo</h3>
+    <div class="admin-grid">
+        <div><label>Model Name</label><input type="text" id="v_name"></div>
+        <div><label>LCP</label><input type="number" id="v_lcp"></div>
+        <div><label>Chassis #</label><input type="text" id="v_chassis"></div>
+        <div><label>Engine #</label><input type="text" id="v_engine"></div>
+        <div><label>Last Owner</label><input type="text" id="v_owner" placeholder="Name"></div>
+    </div>
+    <button class="action-btn" style="background:var(--v1-blue); margin-top:10px;" onclick="addItem('v1')">Add New Repo</button>
+    <div id="v_dbList" class="db-manager"></div>
+</div>
+
+<div class="search-area">
+    <label style="color: #aaa; font-size: 0.7rem;">Search Brandnew </label>
+    <input type="text" id="mcSearch" class="search-input" placeholder="Mag Search ka lang bossing..." onkeyup="filterModels('mcSearch', 'searchResults', 'global')">
+    <div id="searchResults" class="search-results"></div>
+</div>
+
+<div class="container">
+    <div class="card" style="border-top-color: #28a745;">
+        <span class="badge">For Free Registration Motorcycles Only</span>
+        <h2>Free Registration</h2>
+        <label>Enter LCP</label><input type="number" id="lcp_spec" oninput="calcSpec()">
+        <label>Enter Downpayment</label><input type="number" id="dp_spec" oninput="calcSpec()">
+        <label>Select Model</label><select id="model_spec" onchange="calcSpec()"></select>
+        <label>Term</label>
+        <select id="months_spec" onchange="calcSpec()">
+            <option value="36">36 Months</option>
+            <option value="24">24 Months</option>
+            <option value="12">12 Months</option>
+        </select>
+        <div class="result-box">
+            <div class="res-val" id="result_spec">₱0</div>
+            <button class="copy-btn" onclick="copyMultiTerm('Free Registration', 'lcp_spec', 'dp_spec', 'model_spec', 'spec')">📋 Copy All Terms</button>
+        </div>
+    </div>
+
+    <div class="card" style="border-top-color: #28a745;">
+        <span class="badge">Brandnew w/ Registration</span>
+        <h2>Brand New</h2>
+        <label>LCP</label><input type="number" id="lcp_v2" oninput="calcV2()">
+        <label>Downpayment</label><input type="number" id="dp_v2" oninput="calcV2()">
+        <label>Term</label>
+        <select id="months_v2" onchange="calcV2()">
+            <option value="36">36 Months (1.72)</option>
+            <option value="24">24 Months (1.48)</option>
+            <option value="12">12 Months (1.24)</option>
+        </select>
+        <div class="result-box">
+            <div class="res-val" id="monthlyResultV2">0</div>
+            <button class="copy-btn" onclick="copyMultiTerm('Brand New', 'lcp_v2', 'dp_v2', 'mcSearch', 'v2')">📋 Copy All Terms</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="badge">MIN DP TOOL</span>
+        <h2>Downpayment For Repo</h2>
+        <div class="v1-search-container">
+            <label>Search Repo (Model/Owner/Chassis)</label>
+            <input type="text" id="v1Search" placeholder="Search ka lang dito bossing" onkeyup="filterModels('v1Search', 'v1SearchResults', 'v1')">
+            <div id="v1SearchResults" class="search-results" style="left:0; right:0;"></div>
+        </div>
+        <div id="unitDisplay" class="unit-info"></div>
+        <label>List Price</label><input type="number" id="dp_lcp" oninput="calcDP()">
+        <label>Percent</label>
+        <select id="dp_percent" onchange="calcDP()">
+            <option value="0.06">6% Standard</option>
+            <option value="0.10">10% Mid</option>
+        </select>
+        <div class="result-box">
+            <div id="dp_result" class="res-val" style="font-size: 1.2rem;">0</div>
+            <button class="action-btn" onclick="applyDPToV1()" style="margin-top:5px;">Compute Repo</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="badge">For Repo Only</span>
+        <h2>Repo</h2>
+        <label>LCP</label><input type="number" id="m_lcp" oninput="calcV1()">
+        <label>DP</label><input type="number" id="m_dp" oninput="calcV1()">
+        <label>Term</label>
+        <select id="m_months" onchange="calcV1()">
+            <option value="30">30 Months</option>
+            <option value="24">24 Months</option>
+            <option value="12">12 Months</option>
+        </select>
+        <div class="result-box">
+            <div class="res-val" id="m_result">0</div>
+            <button class="copy-btn" onclick="copyMultiTerm('Repo', 'm_lcp', 'm_dp', 'v1Search', 'v1')">📋 Copy All Terms</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let globalDB = [];
+    let v1DB = [];
+
+    function init() {
+        const gSave = localStorage.getItem('royce_global');
+        const vSave = localStorage.getItem('royce_v1');
+        globalDB = gSave ? JSON.parse(gSave) : [];
+        v1DB = vSave ? JSON.parse(vSave) : [];
+        updateUI();
+    }
+
+    function togglePanel(panelId) {
+        const panels = ['globalPanel', 'v1Panel'];
+        panels.forEach(id => {
+            const p = document.getElementById(id);
+            if(id === panelId) p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+            else p.style.display = 'none';
+        });
+    }
+
+    function addItem(type) {
+        if(type === 'global') {
+            const name = document.getElementById('g_name').value;
+            const lcp = parseFloat(document.getElementById('g_lcp').value);
+            const reg = parseFloat(document.getElementById('g_reg').value) || 0;
+            if (!name || !lcp) return alert("Fill Name and LCP");
+            globalDB.push({
+                name, lcp, reg, 
+                dp: parseFloat(document.getElementById('g_dp').value) || 0,
+                key: 'g_'+Date.now(),
+                rates: { 12: parseFloat(document.getElementById('g_f12').value)||1.27, 24: parseFloat(document.getElementById('g_f24').value)||1.54, 36: parseFloat(document.getElementById('g_f36').value)||1.81 }
+            });
+            localStorage.setItem('royce_global', JSON.stringify(globalDB));
+        } else {
+            const name = document.getElementById('v_name').value;
+            const lcp = parseFloat(document.getElementById('v_lcp').value);
+            if (!name || !lcp) return alert("Fill Name and LCP");
+            v1DB.push({ 
+                name, lcp, 
+                chassis: document.getElementById('v_chassis').value || "N/A", 
+                engine: document.getElementById('v_engine').value || "N/A", 
+                owner: document.getElementById('v_owner').value || "N/A", 
+                key: 'v1_'+Date.now() 
+            });
+            localStorage.setItem('royce_v1', JSON.stringify(v1DB));
+        }
+        updateUI();
+        document.querySelectorAll('.collapsible-panel input').forEach(i => i.value = '');
+    }
+
+    function deleteItem(index, type) {
+        if(!confirm("Remove this unit?")) return;
+        if(type === 'global') { globalDB.splice(index, 1); localStorage.setItem('royce_global', JSON.stringify(globalDB)); }
+        else { v1DB.splice(index, 1); localStorage.setItem('royce_v1', JSON.stringify(v1DB)); }
+        updateUI();
+    }
+
+    function updateUI() {
+        const select = document.getElementById('model_spec');
+        select.innerHTML = '';
+        globalDB.forEach(m => { let opt = document.createElement('option'); opt.value = m.key; opt.text = m.name; select.add(opt); });
+        const gList = document.getElementById('g_dbList');
+        const vList = document.getElementById('v_dbList');
+        gList.innerHTML = ''; vList.innerHTML = '';
+        globalDB.forEach((m, i) => { gList.innerHTML += `<div class="db-item"><span>${m.name}</span><button class="btn-del-act" onclick="deleteItem(${i}, 'global')">Delete</button></div>`; });
+        v1DB.forEach((m, i) => { vList.innerHTML += `<div class="db-item"><span>${m.name} (Owner: ${m.owner})</span><button class="btn-del-act" onclick="deleteItem(${i}, 'v1')">Delete</button></div>`; });
+    }
+
+    function exportData() {
+        const backup = { global: JSON.stringify(globalDB), v1: JSON.stringify(v1DB) };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup));
+        const dl = document.createElement('a');
+        dl.setAttribute("href", dataStr); dl.setAttribute("download", "royce_backup_" + new Date().toISOString().slice(0,10) + ".json");
+        document.body.appendChild(dl); dl.click(); dl.remove();
+    }
+
+    function importData(e) {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if(data.global) localStorage.setItem('royce_global', data.global);
+                if(data.v1) localStorage.setItem('royce_v1', data.v1);
+                alert("Import Success!"); location.reload();
+            } catch (err) { alert("Invalid backup file."); }
+        };
+        reader.readAsText(file);
+    }
+
+    function filterModels(inputId, resultsId, type) {
+        const input = document.getElementById(inputId).value.toUpperCase();
+        const resDiv = document.getElementById(resultsId);
+        resDiv.innerHTML = ''; if (input.length < 1) { resDiv.style.display = 'none'; return; }
+        const sourceDB = (type === 'global') ? globalDB : v1DB;
+        sourceDB.filter(m => 
+            m.name.toUpperCase().includes(input) || (m.chassis && m.chassis.toUpperCase().includes(input)) || (m.owner && m.owner.toUpperCase().includes(input))
+        ).forEach(m => {
+            const d = document.createElement('div'); d.className = 'search-item';
+            d.innerHTML = type === 'v1' ? `<div><strong>${m.name}</strong><br><small>Owner: ${m.owner}</small></div>` : `<div><strong>${m.name}</strong><br><small>LCP: ${m.lcp}</small></div>`;
+            d.onclick = () => {
+                if(type === 'global') {
+                    document.getElementById('lcp_spec').value = m.lcp; document.getElementById('dp_spec').value = m.dp;
+                    document.getElementById('model_spec').value = m.key; document.getElementById('lcp_v2').value = m.lcp;
+                    document.getElementById('dp_v2').value = m.dp; document.getElementById('mcSearch').value = m.name;
+                    calcSpec(); calcV2();
+                } else {
+                    document.getElementById('dp_lcp').value = m.lcp; document.getElementById('m_lcp').value = m.lcp;
+                    document.getElementById('v1Search').value = m.name;
+                    const disp = document.getElementById('unitDisplay');
+                    disp.innerHTML = `<b>Unit Info:</b><br>Owner: ${m.owner}<br>Chassis: ${m.chassis} | Engine: ${m.engine}`;
+                    disp.style.display = 'block'; calcDP(); calcV1();
+                }
+                resDiv.style.display = 'none';
+            };
+            resDiv.appendChild(d);
+        });
+        resDiv.style.display = 'block';
+    }
+
+    function calcSpec() {
+        const lcp = parseFloat(document.getElementById('lcp_spec').value) || 0;
+        const dp = parseFloat(document.getElementById('dp_spec').value) || 0;
+        const key = document.getElementById('model_spec').value;
+        const mo = document.getElementById('months_spec').value;
+        const bike = globalDB.find(b => b.key === key);
+        if (lcp > 0 && bike) {
+            let raw = (((lcp + (bike.reg || 0)) - dp) * bike.rates[mo] / parseInt(mo)) + 200;
+            document.getElementById('result_spec').innerText = "₱" + (Math.ceil(raw / 5) * 5).toLocaleString();
+        }
+    }
+
+    function calcV2() {
+        const lcp = parseFloat(document.getElementById('lcp_v2').value) || 0;
+        const dp = parseFloat(document.getElementById('dp_v2').value) || 0;
+        const mo = parseInt(document.getElementById('months_v2').value);
+        const f = { 36: 1.72, 24: 1.48, 12: 1.24 };
+        if (lcp > 0) {
+            let raw = (((lcp + 3000) - dp) * f[mo] / mo) + 200;
+            document.getElementById('monthlyResultV2').innerText = (Math.ceil(raw / 5) * 5).toLocaleString();
+        }
+    }
+
+    function calcDP() {
+        const lcp = parseFloat(document.getElementById('dp_lcp').value) || 0;
+        const pct = parseFloat(document.getElementById('dp_percent').value);
+        if (lcp > 0) {
+            let adj = Math.round((lcp + 5500) / 100) * 100;
+            document.getElementById('dp_result').innerText = (Math.ceil((adj * pct) / 100) * 100).toLocaleString();
+        }
+    }
+    function applyDPToV1() {
+        document.getElementById('m_lcp').value = document.getElementById('dp_lcp').value;
+        document.getElementById('m_dp').value = document.getElementById('dp_result').innerText.replace(/,/g, '');
+        calcV1();
+    }
+    
+    function calcV1() {
+        const lcp = parseFloat(document.getElementById('m_lcp').value) || 0;
+        const dp = parseFloat(document.getElementById('m_dp').value) || 0;
+        const mo = parseInt(document.getElementById('m_months').value);
+        const f = { 30: 1.45, 24: 1.36, 12: 1.18 };
+        if (lcp > 0) {
+            let adj = Math.ceil((lcp + 5500) / 100) * 100;
+            let raw = ((adj - dp) * f[mo] / mo) + 200;
+            document.getElementById('m_result').innerText = (Math.ceil(raw / 5) * 5).toLocaleString();
+        }
+    }
+    function copyMultiTerm(type, lcpId, dpId, sourceId, prefix) {
+        const lcp = parseFloat(document.getElementById(lcpId).value) || 0;
+        const dp = parseFloat(document.getElementById(dpId).value) || 0;
+        const sourceInput = document.getElementById(sourceId);
+        let motorName = "";
+
+        if (sourceInput.tagName === "SELECT") {
+            motorName = sourceInput.options[sourceInput.selectedIndex].text;
+        } else {
+            motorName = sourceInput.value || "Motorcycle";
+        }
+
+        let m12, m24, mLast, lastTerm;
+
+        if (prefix === 'spec') {
+            const bike = globalDB.find(b => b.key === document.getElementById('model_spec').value);
+            if (!bike) return;
+            m12 = (Math.ceil((((lcp + (bike.reg || 0)) - dp) * bike.rates[12] / 12) + 200) / 5 * 5).toLocaleString();
+            m24 = (Math.ceil((((lcp + (bike.reg || 0)) - dp) * bike.rates[24] / 24) + 200) / 5 * 5).toLocaleString();
+            mLast = (Math.ceil((((lcp + (bike.reg || 0)) - dp) * bike.rates[36] / 36) + 200) / 5 * 5).toLocaleString();
+            lastTerm = 36;
+            } else if (prefix === 'v2') {
+            const f = { 36: 1.72, 24: 1.48, 12: 1.24 };
+            m12 = (Math.ceil((((lcp + 3000) - dp) * f[12] / 12) + 200) / 5 * 5).toLocaleString();
+            m24 = (Math.ceil((((lcp + 3000) - dp) * f[24] / 24) + 200) / 5 * 5).toLocaleString();
+            mLast = (Math.ceil((((lcp + 3000) - dp) * f[36] / 36) + 200) / 5 * 5).toLocaleString();
+            lastTerm = 36;
+        } else if (prefix === 'v1') {
+            const f = { 30: 1.45, 24: 1.36, 12: 1.18 };
+            let adj = Math.ceil((lcp + 5500) / 100) * 100;
+            m12 = (Math.ceil(((adj - dp) * f[12] / 12) + 200) / 5 * 5).toLocaleString();
+            m24 = (Math.ceil(((adj - dp) * f[24] / 24) + 200) / 5 * 5).toLocaleString();
+            mLast = (Math.ceil(((adj - dp) * f[30] / 30) + 200) / 5 * 5).toLocaleString();
+            lastTerm = 30;
+        }
+        const message = `KEVIN HENRY - BAMBANG\n` +
+                        `----------------------------\n` +
+                        `${motorName.toUpperCase()}\n` +
+                        `LCP: ₱${lcp.toLocaleString()}\n` +
+                        `Downpayment: ₱${dp.toLocaleString()}\n\n` +
+                        `MONTHLY TERMS:\n` +
+                        `12 Months: ₱${m12}\n` +
+                        `24 Months: ₱${m24}\n` +
+                        `${lastTerm} Months: ₱${mLast}\n` +
+                        `----------------------------\n` +
+                        `LESS 200 REBATE 
+Call us 09060795136.`;
+
+        navigator.clipboard.writeText(message).then(() => { alert("Computation Copied!"); });
+    }
+
+    init();
+</script>
+</body>
+</html>
